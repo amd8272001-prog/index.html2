@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F5F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Claude — Natural Indian AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F5F0;
+      --bg-sidebar: #EEECE5;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #FAF9F6;
+      --bg-user-msg: #E8E5DC;
+      --bg-hover: #E4E0D6;
+      --bg-code: #1B1A18;
+      --text-primary: #1D1C1A;
+      --text-secondary: #63605A;
+      --text-muted: #8A867E;
+      --border-subtle: #E1DDD3;
+      --border-strong: #CEC9BD;
+      --accent: #D97757;
+      --accent-hover: #C56444;
+      --accent-soft: rgba(217, 119, 87, 0.13);
+      --green-soft: rgba(34, 154, 96, 0.14);
+      --green-text: #1E8552;
+      --shadow-card: 0 6px 24px rgba(29, 28, 26, 0.06), 0 1px 3px rgba(29, 28, 26, 0.04);
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-width: 274px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #171614;
+      --bg-sidebar: #121110;
+      --bg-surface: #21201D;
+      --bg-elevated: #262521;
+      --bg-user-msg: #2B2A26;
+      --bg-hover: #292824;
+      --bg-code: #11100F;
+      --text-primary: #ECEBE6;
+      --text-secondary: #A4A199;
+      --text-muted: #76736C;
+      --border-subtle: #2F2D28;
+      --border-strong: #423F38;
+      --accent: #D97757;
+      --accent-hover: #E48566;
+      --accent-soft: rgba(217, 119, 87, 0.18);
+      --green-soft: rgba(46, 178, 114, 0.16);
+      --green-text: #45C987;
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.25s ease;
+      z-index: 40;
+    }
+
+    .sidebar.collapsed {
+      margin-left: calc(-1 * var(--sidebar-width));
+    }
+
+    .sidebar-header {
+      padding: 14px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .claude-spark {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .new-chat-btn {
+      margin: 6px 12px 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .new-chat-btn svg {
+      color: var(--accent);
+    }
+
+    .sidebar-section-label {
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      gap: 8px;
+    }
+
+    .history-item:hover, .history-item.active {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .history-item.active {
+      font-weight: 500;
+    }
+
+    .history-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .delete-chat-btn {
+      opacity: 0.6;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .footer-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .footer-action:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .key-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D14343;
+      margin-left: auto;
+    }
+
+    .key-status-dot.connected {
+      background: #2E9E66;
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100dvh;
+      position: relative;
+    }
+
+    .topbar {
+      height: 54px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      flex-shrink: 0;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .active-chat-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .pill-badge.active-pill {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill-badge.live-assistant-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Quick Device & Search Action Strip */
+    .quick-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      overflow-x: auto;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .quick-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .strip-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .strip-btn.torch-on {
+      background: #F59E0B;
+      border-color: #D97706;
+      color: #111111;
+      font-weight: 600;
+    }
+
+    /* Workspace Split */
+    .workspace-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .chat-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+
+    /* Welcome View */
+    .welcome-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 28px;
+      max-width: 740px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-y: auto;
+    }
+
+    .welcome-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .welcome-title {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .welcome-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    /* Messages Stream */
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: none;
+    }
+
+    .messages-scroll.active {
+      display: block;
+    }
+
+    .messages-container {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 86%;
+      background: var(--bg-user-msg);
+      color: var(--text-primary);
+      padding: 11px 16px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-assistant {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .assistant-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .assistant-content {
+      flex: 1;
+      min-width: 0;
+      color: var(--text-primary);
+      font-size: 15.5px;
+      line-height: 1.66;
+    }
+
+    .assistant-content h1,
+    .assistant-content h2,
+    .assistant-content h3 {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      margin: 14px 0 8px;
+      line-height: 1.3;
+    }
+
+    .assistant-content p {
+      margin-bottom: 10px;
+    }
+
+    .assistant-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .assistant-content ul {
+      margin: 6px 0 12px 20px;
+    }
+
+    .assistant-content li {
+      margin-bottom: 4px;
+    }
+
+    .assistant-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      color: var(--text-secondary);
+      margin: 10px 0;
+      font-style: italic;
+    }
+
+    .assistant-content code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--bg-user-msg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Code Blocks */
+    .code-block-wrap {
+      margin: 12px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #252422;
+      color: #B8B5AD;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-action-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #ECEBE6;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .code-action-btn.artifact-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .code-block-wrap pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #F2F1EC;
+    }
+
+    .msg-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .msg-tool-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 3px 7px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .speed-badge {
+      font-size: 11px;
+      color: var(--green-text);
+      font-family: var(--font-mono);
+    }
+
+    /* Composer Card */
+    .composer-region {
+      padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+      width: 100%;
+    }
+
+    .composer-box {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 11px 13px 9px;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      max-height: 160px;
+      min-height: 42px;
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .composer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      gap: 8px;
+    }
+
+    .composer-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .composer-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .model-select {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mic-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mic-btn.listening {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+      animation: micPulse 1.1s infinite;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn.stop-mode {
+      background: #DC2626;
+    }
+
+    /* Hands-Free Live Assistant Overlay */
+    .voice-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 22, 20, 0.94);
+      backdrop-filter: blur(14px);
+      color: #ECEBE6;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 20px calc(32px + env(safe-area-inset-bottom));
+      z-index: 75;
+      text-align: center;
+    }
+
+    .voice-overlay.open {
+      display: flex;
+    }
+
+    .voice-orb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .voice-orb {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #E89275, #D97757 65%, #A64E32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 0 40px rgba(217, 119, 87, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .voice-orb.active-listen {
+      animation: orbBreath 1.4s infinite ease-in-out;
+    }
+
+    .voice-orb.active-speak {
+      background: radial-gradient(circle at 35% 35%, #6EE7B7, #10B981 65%, #047857);
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.45);
+      animation: orbBreath 0.9s infinite ease-in-out;
+    }
+
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.08); }
+    }
+
+    .voice-status-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      color: #F6F5F0;
+    }
+
+    .voice-live-text {
+      font-size: 15px;
+      color: #C4C1B8;
+      min-height: 48px;
+      line-height: 1.5;
+    }
+
+    /* Artifact Split Pane */
+    .artifact-panel {
+      width: 48%;
+      max-width: 680px;
+      border-left: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      z-index: 30;
+    }
+
+    .artifact-panel.open {
+      display: flex;
+    }
+
+    .artifact-header {
+      height: 50px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .artifact-tabs {
+      display: flex;
+      background: var(--bg-sidebar);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .artifact-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .artifact-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .artifact-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+    }
+
+    .artifact-code-view {
+      flex: 1;
+      overflow: auto;
+      background: var(--bg-code);
+      color: #F2F1EC;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.25);
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .control-tile {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .control-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .control-status {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F1E1D;
+      color: #F6F5F0;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 8px 4px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 35;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        margin-left: 0 !important;
+      }
+
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .mobile-overlay.open {
+        display: block;
+      }
+
+      .artifact-panel.open {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        z-index: 50;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileSidebar()"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <svg class="claude-spark" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L13.8 8.8L20.2 5.8L15.6 11.2L22 13.5L15.2 14.8L18.4 21L12.5 16.4L9.5 22.5L9.2 15.6L2.5 17.5L8 12.5L2.2 8.2L9.1 9.6L12 2Z"/>
+          </svg>
+          <span>Claude</span>
+        </div>
+        <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" onclick="startNewChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New chat
+      </button>
+
+      <div class="sidebar-section-label">Recents</div>
+      <div class="chat-history" id="chatHistory"></div>
+
+      <div class="sidebar-footer">
+        <button class="footer-action" onclick="openControlHub()">
+          <span>⚡</span>
+          <span>Mobile Controls &amp; Permissions</span>
+        </button>
+        <button class="footer-action" onclick="toggleTheme()">
+          <span>🌓</span>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+        <button class="footer-action" onclick="openSettings()">
+          <span>⚙️</span>
+          <span>API, Voice &amp; Model</span>
+          <span class="key-status-dot" id="keyDot"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" onclick="toggleSidebar()" title="Menu">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <span class="active-chat-title" id="topbarTitle">Claude Assistant</span>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-badge live-assistant-btn" onclick="openLiveVoiceMode()" title="Hands-Free Voice Mode">
+            🎙️ Live Talk
+          </button>
+          <button class="pill-badge" id="voiceReplyToggle" onclick="toggleVoiceReply()">
+            🔊 <span id="voiceReplyLabel">Voice Off</span>
+          </button>
+          <button class="pill-badge" onclick="openControlHub()">
+            ⚡ Controls
+          </button>
+        </div>
+      </header>
+
+      <!-- Quick Action Strip -->
+      <div class="quick-strip">
+        <button class="strip-btn" id="torchStripBtn" onclick="toggleFlashlight()">
+          🔦 <span id="torchStripText">Flashlight: OFF</span>
+        </button>
+        <button class="strip-btn" onclick="promptExternalSearch('ytplay')">
+          ▶️ YT Auto-Play
+        </button>
+        <button class="strip-btn" onclick="promptExternalSearch('youtube')">
+          🔎 YT Search
+        </button>
+        <button class="strip-btn" onclick="promptExternalSearch('google')">
+          🔍 Google
+        </button>
+        <button class="strip-btn" onclick="openMobileApp('whatsapp')">
+          💬 WhatsApp
+        </button>
+        <button class="strip-btn" onclick="openMobileApp('wifi')">
+          📶 Wi-Fi
+        </button>
+        <button class="strip-btn" onclick="checkBatteryStatus(true)">
+          🔋 Battery
+        </button>
+      </div>
+
+      <div class="workspace-body">
+        <div class="chat-column">
+          <!-- Welcome Hero -->
+          <div class="welcome-view" id="welcomeView">
+            <div class="welcome-header">
+              <svg class="claude-spark" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L13.8 8.8L20.2 5.8L15.6 11.2L22 13.5L15.2 14.8L18.4 21L12.5 16.4L9.5 22.5L9.2 15.6L2.5 17.5L8 12.5L2.2 8.2L9.1 9.6L12 2Z"/>
+              </svg>
+              <h1 class="welcome-title" id="greetingHeading">Good evening</h1>
+            </div>
+            <p class="welcome-sub">Natural Indian Voice + YouTube Direct Auto-Play — Bol kar gaana chalayein ya kuch bhi poochein.</p>
+
+            <!-- Welcome Composer -->
+            <div class="composer-box" style="width:100%">
+              <textarea
+                id="welcomeInput"
+                class="composer-textarea"
+                rows="2"
+                placeholder="Boliye ya likhiye: 'YouTube pe Kesariya song chalao', 'On flashlight', 'WhatsApp kholo'..."
+                oninput="autoGrow(this)"
+                onkeydown="handleKey(event, 'welcomeInput')"
+              ></textarea>
+              <div class="composer-bottom">
+                <div class="composer-controls-left">
+                  <select class="model-select" id="welcomeModelSelect" onchange="syncModel(this.value)">
+                    <option value="gemini-flash-lite-latest">Flash-Lite (Instant 0.5s)</option>
+                    <option value="gemini-flash-latest">Flash Latest (No-Think Fast)</option>
+                    <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                  </select>
+                </div>
+                <div class="composer-controls-right">
+                  <button class="mic-btn" id="welcomeMicBtn" onclick="startVoiceCommand('welcomeInput', 'welcomeMicBtn')" title="Speak Command">
+                    🎙️
+                  </button>
+                  <button class="send-btn" onclick="sendMessage('welcomeInput')" title="Send">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="suggestion-chips">
+              <button class="chip-btn" onclick="usePrompt('YouTube pe lo-fi music chalao')">▶️ YT pe song chalao</button>
+              <button class="chip-btn" onclick="usePrompt('On flashlight')">🔦 On flashlight</button>
+              <button class="chip-btn" onclick="usePrompt('Google pe today news search karo')">🔍 Google search</button>
+              <button class="chip-btn" onclick="usePrompt('Battery kitni hai aur location batao')">🔋 Battery &amp; Location</button>
+              <button class="chip-btn" onclick="usePrompt('Open WhatsApp')">💬 Open WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- Active Chat Messages -->
+          <div class="messages-scroll" id="messagesScroll">
+            <div class="messages-container" id="messagesContainer"></div>
+          </div>
+
+          <!-- Docked Bottom Composer -->
+          <div class="composer-region" id="bottomComposer" style="display:none;">
+            <div class="composer-box">
+              <textarea
+                id="chatInput"
+                class="composer-textarea"
+                rows="1"
+                placeholder="Ask Claude or say: 'YT pe song bajao', 'On flashlight', 'Open Wi-Fi'..."
+                oninput="autoGrow(this)"
+                onkeydown="handleKey(event, 'chatInput')"
+              ></textarea>
+              <div class="composer-bottom">
+                <div class="composer-controls-left">
+                  <select class="model-select" id="chatModelSelect" onchange="syncModel(this.value)">
+                    <option value="gemini-flash-lite-latest">Flash-Lite (Instant 0.5s)</option>
+                    <option value="gemini-flash-latest">Flash Latest (No-Think Fast)</option>
+                    <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                  </select>
+                </div>
+                <div class="composer-controls-right">
+                  <button class="mic-btn" id="chatMicBtn" onclick="startVoiceCommand('chatInput', 'chatMicBtn')" title="Voice Command">
+                    🎙️
+                  </button>
+                  <button class="send-btn" id="chatSendBtn" onclick="handleSendOrStop('chatInput')" title="Send">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Claude Artifacts Live Preview Panel -->
+        <section class="artifact-panel" id="artifactPanel">
+          <div class="artifact-header">
+            <div class="artifact-tabs">
+              <button class="artifact-tab active" id="tabPreview" onclick="switchArtifactTab('preview')">Preview</button>
+              <button class="artifact-tab" id="tabCode" onclick="switchArtifactTab('code')">Code</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="pill-badge" onclick="downloadArtifact()">Download .html</button>
+              <button class="icon-btn" onclick="closeArtifact()">✕</button>
+            </div>
+          </div>
+          <iframe class="artifact-frame" id="artifactFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+          <pre class="artifact-code-view" id="artifactCodeView"></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hands-Free Live Voice Assistant Overlay -->
+  <div class="voice-overlay" id="voiceOverlay">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:#A4A199;">Claude Hands-Free Assistant</span>
+      <button class="pill-badge" style="background:#2B2A26;color:#ECEBE6;border-color:#423F38;" onclick="closeLiveVoiceMode()">✕ Close</button>
+    </div>
+
+    <div class="voice-orb-wrap">
+      <div class="voice-orb" id="liveVoiceOrb" onclick="triggerLiveListen()">🎙️</div>
+      <div class="voice-status-title" id="liveVoiceStatus">Tap orb or speak...</div>
+      <div class="voice-live-text" id="liveVoiceTranscript">"YouTube pe Arijit Singh bajao", "On flashlight", "WhatsApp kholo"</div>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <button class="btn-secondary" style="color:#ECEBE6;border-color:#423F38;" onclick="stopSpeakingAndListen()">🎙️ Listen Again</button>
+      <button class="btn-primary" onclick="closeLiveVoiceMode()">Back to Chat</button>
+    </div>
+  </div>
+
+  <!-- Mobile Controls & Permissions Hub Modal -->
+  <div class="modal-backdrop" id="controlModal">
+    <div class="modal-card">
+      <h2 class="modal-title">Mobile Controls &amp; App Launcher</h2>
+      <p class="modal-sub">Hardware toggles, system settings, apps aur permissions ek tap mein control karein.</p>
+
+      <div class="control-grid">
+        <button class="control-tile" onclick="toggleFlashlight()">
+          <div class="control-tile-top">
+            <span>🔦 Flashlight</span>
+            <span id="hubTorchBadge" style="color:var(--accent)">OFF</span>
+          </div>
+          <span class="control-status">Back LED torch ON / OFF</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('wifi')">
+          <div class="control-tile-top">
+            <span>📶 Wi-Fi / Net</span>
+            <span id="hubNetBadge" style="color:var(--green-text)">Online</span>
+          </div>
+          <span class="control-status">Wi-Fi &amp; Internet settings</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('bluetooth')">
+          <div class="control-tile-top">
+            <span>🔵 Bluetooth</span>
+            <span>Open</span>
+          </div>
+          <span class="control-status">Bluetooth device settings</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('data')">
+          <div class="control-tile-top">
+            <span>📡 Mobile Data</span>
+            <span>Open</span>
+          </div>
+          <span class="control-status">SIM &amp; Mobile network</span>
+        </button>
+
+        <button class="control-tile" onclick="togglePermission('microphone')">
+          <div class="control-tile-top">
+            <span>🎙️ Microphone</span>
+            <span id="permMicStatus">Check</span>
+          </div>
+          <span class="control-status">Voice assistant mic permission</span>
+        </button>
+
+        <button class="control-tile" onclick="togglePermission('camera')">
+          <div class="control-tile-top">
+            <span>📷 Camera</span>
+            <span id="permCamStatus">Check</span>
+          </div>
+          <span class="control-status">Camera &amp; torch permission</span>
+        </button>
+
+        <button class="control-tile" onclick="togglePermission('geolocation')">
+          <div class="control-tile-top">
+            <span>📍 Location</span>
+            <span id="permLocStatus">Check</span>
+          </div>
+          <span class="control-status">GPS location permission</span>
+        </button>
+
+        <button class="control-tile" onclick="toggleWakeLock()">
+          <div class="control-tile-top">
+            <span>📱 Screen Awake</span>
+            <span id="wakeLockStatus">OFF</span>
+          </div>
+          <span class="control-status">Screen auto-off lock</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('whatsapp')">
+          <div class="control-tile-top">
+            <span>💬 WhatsApp</span>
+            <span>Launch</span>
+          </div>
+          <span class="control-status">Open WhatsApp app</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('instagram')">
+          <div class="control-tile-top">
+            <span>📸 Instagram</span>
+            <span>Launch</span>
+          </div>
+          <span class="control-status">Open Instagram app</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('camera')">
+          <div class="control-tile-top">
+            <span>📸 Phone Camera</span>
+            <span>Launch</span>
+          </div>
+          <span class="control-status">Open system camera</span>
+        </button>
+
+        <button class="control-tile" onclick="openMobileApp('alarm')">
+          <div class="control-tile-top">
+            <span>⏰ Alarm / Clock</span>
+            <span>Launch</span>
+          </div>
+          <span class="control-status">Set alarm or timer</span>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Direct YouTube Auto-Play, Google &amp; Maps</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="hubSearchInput" class="field-input" placeholder="Song ya topic likhein..." />
+          <button class="btn-primary" style="background:#DC2626;padding:9px 11px;" onclick="runHubSearch('ytplay')">▶ YT</button>
+          <button class="btn-primary" style="padding:9px 11px;" onclick="runHubSearch('google')">Google</button>
+          <button class="btn-primary" style="background:#2563EB;padding:9px 11px;" onclick="runHubSearch('maps')">Maps</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="openMobileApp('settings')">All Phone Settings</button>
+        <button class="btn-primary" onclick="closeControlHub()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API & Voice Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <h2 class="modal-title">API, Voice &amp; Speed Settings</h2>
+      <p class="modal-sub">Natural Indian English (en-IN) voice aur auto-quota protection active hai.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="apiKeyInput">Primary Google AI Studio API Key</label>
+        <input type="password" id="apiKeyInput" class="field-input" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="backupApiKeyInput">Backup API Key (Optional — Auto-switches if limit hits)</label>
+        <input type="password" id="backupApiKeyInput" class="field-input" placeholder="AIzaSy... (Doosre Gmail ki key)" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="customModelInput">Model ID</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="customModelInput" class="field-input" value="gemini-flash-lite-latest" />
+          <button class="btn-secondary" type="button" onclick="fetchAvailableModels()" style="white-space:nowrap;">Fetch Models</button>
+        </div>
+        <div id="fetchedModelsHint" style="font-size:12px;color:var(--text-secondary);margin-top:5px;"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="voiceLangSelect">Voice Recognition Language</label>
+        <select id="voiceLangSelect" class="field-input">
+          <option value="en-IN">Natural Indian Hinglish / English (en-IN)</option>
+          <option value="hi-IN">Hindi (hi-IN)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ttsVoiceSelect">Assistant Speaking Voice (Use English India for Natural Accent)</label>
+        <div style="display:flex;gap:8px;">
+          <select id="ttsVoiceSelect" class="field-input" style="flex:1;"></select>
+          <button class="btn-secondary" type="button" onclick="testSelectedVoice()" style="white-space:nowrap;">🔊 Test</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="systemPromptInput">Assistant Personality</label>
+        <textarea id="systemPromptInput" class="field-textarea" rows="3"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
+        <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_SYSTEM_PROMPT = `You are Claude, a warm, natural, everyday Indian personal AI assistant. Speak like a normal, friendly person from India using natural everyday Hinglish (simple conversational Hindi words in Roman script mixed naturally with English)—avoid heavy formal Hindi or robotic phrasing.
+CRITICAL ACTION CAPABILITY: Trigger phone actions by including ONE exact command tag at the end of your reply whenever the user asks to control the phone, open an app, or search/play on external platforms:
+- Turn flashlight/torch ON: [[CMD:TORCH_ON]]
+- Turn flashlight/torch OFF: [[CMD:TORCH_OFF]]
+- Auto-play a song or video directly in YouTube app: [[CMD:YT_PLAY:exact song or video query]]
+- Search list on YouTube (without playing): [[CMD:YT:exact search query]]
+- Search on Google: [[CMD:GOOGLE:exact search query]]
+- Search location/directions on Maps: [[CMD:MAPS:place or route]]
+- Open mobile app or setting (whatsapp, instagram, youtube, camera, dialer, wifi, bluetooth, data, location, alarm, sound, display, settings): [[CMD:APP:target]]
+- Check phone battery: [[CMD:BATTERY]]
+- Get current GPS location: [[CMD:LOCATION]]
+- Vibrate phone: [[CMD:VIBRATE]]
+- Switch app theme (dark or light): [[CMD:THEME:dark]]
+- Keep screen awake (on or off): [[CMD:WAKELOCK:on]]
+Keep spoken replies short, natural, and crisp (1-2 sentences) unless detailed explanation or code is requested.`;
+
+    const STORAGE_KEYS = {
+      API_KEY: 'claude_pro_api_key',
+      BACKUP_KEY: 'claude_pro_backup_key',
+      MODEL: 'claude_pro_model_v4',
+      SYSTEM: 'claude_pro_system_v3',
+      CHATS: 'claude_pro_chats',
+      THEME: 'claude_pro_theme',
+      VOICE_REPLY: 'claude_pro_voice_reply',
+      VOICE_LANG: 'claude_pro_voice_lang',
+      TTS_VOICE: 'claude_pro_tts_voice_v2'
+    };
+
+    function cleanModelId(raw) {
+      const cleaned = (raw || '').replace(/^models\//i, '').replace(/[^a-zA-Z0-9._-]/g, '').trim();
+      if (!cleaned || cleaned === 'gemini-3.5-flash') return 'gemini-flash-lite-latest';
+      return cleaned;
+    }
+
+    let state = {
+      apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+      backupKey: localStorage.getItem(STORAGE_KEYS.BACKUP_KEY) || '',
+      model: cleanModelId(localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-flash-lite-latest'),
+      systemPrompt: localStorage.getItem(STORAGE_KEYS.SYSTEM) || DEFAULT_SYSTEM_PROMPT,
+      chats: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]'),
+      activeChatId: null,
+      isGenerating: false,
+      abortController: null,
+      currentArtifactCode: '',
+      voiceReply: localStorage.getItem(STORAGE_KEYS.VOICE_REPLY) === 'true',
+      voiceLang: localStorage.getItem(STORAGE_KEYS.VOICE_LANG) || 'en-IN',
+      ttsVoiceURI: localStorage.getItem(STORAGE_KEYS.TTS_VOICE) || '',
+      torchOn: false,
+      torchTrack: null,
+      wakeLock: null,
+      liveVoiceActive: false,
+      liveRecognition: null
+    };
+
+    function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeLabel').textContent = 'Light mode';
+      }
+
+      setGreeting();
+      syncModel(state.model);
+      updateKeyIndicator();
+      updateVoiceReplyUI();
+      updateNetworkStatus();
+      renderHistory();
+      loadVoices();
+
+      if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function setGreeting() {
+      const hr = new Date().getHours();
+      let text = 'Good evening';
+      if (hr < 12) text = 'Good morning';
+      else if (hr < 17) text = 'Good afternoon';
+      document.getElementById('greetingHeading').textContent = `${text}, Assistant ready`;
+    }
+
+    function toggleTheme(forceMode = null) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const targetDark = forceMode ? (forceMode === 'dark') : !isDark;
+      if (!targetDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+        document.getElementById('themeLabel').textContent = 'Dark mode';
+        return 'Light mode active kar diya hai.';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+        document.getElementById('themeLabel').textContent = 'Light mode';
+        return 'Dark mode active kar diya hai.';
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      if (window.innerWidth <= 820) {
+        sidebar.classList.toggle('mobile-open');
+        overlay.classList.toggle('open');
+      } else {
+        sidebar.classList.toggle('collapsed');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      document.getElementById('mobileOverlay').classList.remove('open');
+    }
+
+    function syncModel(modelName) {
+      const validModel = cleanModelId(modelName);
+      state.model = validModel;
+      localStorage.setItem(STORAGE_KEYS.MODEL, validModel);
+      document.getElementById('customModelInput').value = validModel;
+
+      ['welcomeModelSelect', 'chatModelSelect'].forEach(id => {
+        const sel = document.getElementById(id);
+        let exists = Array.from(sel.options).some(opt => opt.value === validModel);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = validModel;
+          opt.textContent = validModel;
+          sel.appendChild(opt);
+        }
+        sel.value = validModel;
+      });
+    }
+
+    function updateKeyIndicator() {
+      const dot = document.getElementById('keyDot');
+      dot.classList.toggle('connected', Boolean(state.apiKey.trim() || state.backupKey.trim()));
+    }
+
+    function setGeneratingState(active) {
+      state.isGenerating = active;
+      const btn = document.getElementById('chatSendBtn');
+      if (!btn) return;
+      if (active) {
+        btn.classList.add('stop-mode');
+        btn.title = 'Stop generating';
+        btn.innerHTML = '<span style="font-size:12px;font-weight:bold;">■</span>';
+      } else {
+        btn.classList.remove('stop-mode');
+        btn.title = 'Send';
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+      }
+    }
+
+    function handleSendOrStop(inputId) {
+      if (state.isGenerating && state.abortController) {
+        state.abortController.abort();
+        showToast('Response stopped');
+        return;
+      }
+      sendMessage(inputId);
+    }
+
+    /* ---------------- 1. REAL FLASHLIGHT (TORCH) CONTROL ---------------- */
+    async function toggleFlashlight(forceState = null) {
+      const targetState = forceState !== null ? forceState : !state.torchOn;
+
+      if (!targetState) {
+        try {
+          if (state.torchTrack) {
+            await state.torchTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+            state.torchTrack.stop();
+            state.torchTrack = null;
+          }
+          state.torchOn = false;
+          updateTorchUI();
+          showToast('🔦 Flashlight OFF');
+          return '🔦 Flashlight OFF kar di hai.';
+        } catch (e) {
+          state.torchOn = false;
+          updateTorchUI();
+          return '🔦 Flashlight OFF ho gayi.';
+        }
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return 'Is browser par camera torch API available nahi hai.';
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } }
+        });
+        const track = stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+
+        if (!capabilities.torch) {
+          track.stop();
+          showToast('Is browser/camera par torch API supported nahi hai');
+          return 'Is device ke back camera par browser torch API supported nahi hai.';
+        }
+
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        state.torchTrack = track;
+        state.torchOn = true;
+        updateTorchUI();
+        refreshPermissionStates();
+        showToast('🔦 Flashlight ON!');
+        return '🔦 Flashlight ON kar di hai.';
+      } catch (err) {
+        showToast('Camera permission allow karein');
+        return `⚠️ Flashlight ke liye Camera permission allow karein (${err.message}).`;
+      }
+    }
+
+    function updateTorchUI() {
+      const btn = document.getElementById('torchStripBtn');
+      const txt = document.getElementById('torchStripText');
+      const badge = document.getElementById('hubTorchBadge');
+      if (state.torchOn) {
+        btn.classList.add('torch-on');
+        txt.textContent = 'Flashlight: ON';
+        badge.textContent = 'ON';
+      } else {
+        btn.classList.remove('torch-on');
+        txt.textContent = 'Flashlight: OFF';
+        badge.textContent = 'OFF';
+      }
+    }
+
+    /* ---------------- 2. MOBILE APPS & SYSTEM SETTINGS LAUNCHER ---------------- */
+    function openMobileApp(target) {
+      const t = target.toLowerCase().trim();
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      const routes = {
+        whatsapp: {
+          label: 'WhatsApp',
+          android: 'intent://send#Intent;scheme=whatsapp;package=com.whatsapp;end',
+          web: 'https://wa.me/'
+        },
+        instagram: {
+          label: 'Instagram',
+          android: 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end',
+          web: 'https://www.instagram.com/'
+        },
+        youtube: {
+          label: 'YouTube',
+          android: 'intent://www.youtube.com/#Intent;package=com.google.android.youtube;scheme=https;end',
+          web: 'https://m.youtube.com/'
+        },
+        camera: {
+          label: 'Phone Camera',
+          android: 'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end',
+          web: null
+        },
+        dialer: {
+          label: 'Phone Dialer',
+          android: 'tel:',
+          web: 'tel:'
+        },
+        wifi: {
+          label: 'Wi-Fi Settings',
+          android: 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end',
+          web: null
+        },
+        bluetooth: {
+          label: 'Bluetooth Settings',
+          android: 'intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end',
+          web: null
+        },
+        data: {
+          label: 'Mobile Data & Network Settings',
+          android: 'intent:#Intent;action=android.settings.WIRELESS_SETTINGS;end',
+          web: null
+        },
+        location: {
+          label: 'Location / GPS Settings',
+          android: 'intent:#Intent;action=android.settings.LOCATION_SOURCE_SETTINGS;end',
+          web: null
+        },
+        alarm: {
+          label: 'Alarm & Clock',
+          android: 'intent:#Intent;action=android.intent.action.SET_ALARM;end',
+          web: null
+        },
+        sound: {
+          label: 'Sound & Volume Settings',
+          android: 'intent:#Intent;action=android.settings.SOUND_SETTINGS;end',
+          web: null
+        },
+        display: {
+          label: 'Display & Brightness Settings',
+          android: 'intent:#Intent;action=android.settings.DISPLAY_SETTINGS;end',
+          web: null
+        },
+        settings: {
+          label: 'Phone Settings',
+          android: 'intent:#Intent;action=android.settings.SETTINGS;end',
+          web: null
+        }
+      };
+
+      const item = routes[t];
+      if (!item) return `App/setting "${target}" nahi mila.`;
+
+      showToast(`Opening ${item.label}...`);
+      if (isAndroid && item.android) {
+        window.location.href = item.android;
+      } else if (item.web) {
+        window.open(item.web, '_blank');
+      } else {
+        showToast(`${item.label} sirf Android mobile par direct khulta hai`);
+      }
+      return `📱 **${item.label}** open kar diya hai.`;
+    }
+
+    function dialPhoneNumber(num) {
+      const clean = num.replace(/[^0-9+*#]/g, '');
+      if (!clean) return 'Valid phone number bolein.';
+      showToast(`📞 Calling ${clean}...`);
+      window.location.href = `tel:${clean}`;
+      return `📞 **${clean}** par call dial kar raha hoon.`;
+    }
+
+    /* ---------------- 3. BATTERY, LOCATION, VIBRATION & NETWORK ---------------- */
+    function updateNetworkStatus() {
+      const online = navigator.onLine;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const type = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : '';
+      const badge = document.getElementById('hubNetBadge');
+      if (badge) badge.textContent = online ? `Online ${type}` : 'Offline';
+    }
+
+    async function checkBatteryStatus(showAlert = false) {
+      if (!navigator.getBattery) {
+        const msg = 'Is browser mein Battery API available nahi hai.';
+        if (showAlert) showToast(msg);
+        return msg;
+      }
+      try {
+        const bat = await navigator.getBattery();
+        const pct = Math.round(bat.level * 100);
+        const charging = bat.charging ? 'Charging ON ⚡' : 'Discharging';
+        const msg = `🔋 Battery abhi **${pct}%** hai (${charging}).`;
+        if (showAlert) showToast(`🔋 Battery: ${pct}% (${charging})`);
+        return msg;
+      } catch (e) {
+        return 'Battery status read nahi ho paya.';
+      }
+    }
+
+    function getCurrentGPSLocation() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+          resolve('Is browser mein GPS Location supported nahi hai.');
+          return;
+        }
+        showToast('📍 GPS Location check ho rahi hai...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+            resolve(`📍 Aapki current location: **${latitude.toFixed(5)}, ${longitude.toFixed(5)}**\nGoogle Maps link: ${mapUrl}`);
+          },
+          (err) => {
+            resolve(`⚠️ Location permission allow karein (${err.message}).`);
+          },
+          { timeout: 8000 }
+        );
+      });
+    }
+
+    function vibratePhone() {
+      if (navigator.vibrate) {
+        navigator.vibrate([250, 100, 250]);
+        showToast('📳 Phone vibrated');
+        return '📳 Phone vibrate kar diya hai.';
+      }
+      return 'Is device/browser par vibration supported nahi hai.';
+    }
+
+    async function refreshPermissionStates() {
+      if (!navigator.permissions) return;
+      const map = [
+        { name: 'microphone', el: 'permMicStatus' },
+        { name: 'camera', el: 'permCamStatus' },
+        { name: 'geolocation', el: 'permLocStatus' }
+      ];
+      for (const item of map) {
+        try {
+          const status = await navigator.permissions.query({ name: item.name });
+          const el = document.getElementById(item.el);
+          el.textContent = status.state.toUpperCase();
+          el.style.color = status.state === 'granted' ? 'var(--green-text)' : 'var(--accent)';
+        } catch (_) {}
+      }
+    }
+
+    async function togglePermission(type) {
+      try {
+        if (type === 'microphone') {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          s.getTracks().forEach(t => t.stop());
+          showToast('🎙️ Microphone permission ON');
+        } else if (type === 'camera') {
+          const s = await navigator.mediaDevices.getUserMedia({ video: true });
+          s.getTracks().forEach(t => t.stop());
+          showToast('📷 Camera permission ON');
+        } else if (type === 'geolocation') {
+          navigator.geolocation.getCurrentPosition(
+            () => { showToast('📍 Location permission ON'); refreshPermissionStates(); },
+            () => { showToast('Browser settings se location allow karein'); }
+          );
+        }
+      } catch (e) {
+        showToast('Permission allow karein');
+      }
+      refreshPermissionStates();
+    }
+
+    async function toggleWakeLock(forceState = null) {
+      const badge = document.getElementById('wakeLockStatus');
+      const targetOn = forceState !== null ? forceState : !state.wakeLock;
+
+      if (!targetOn) {
+        if (state.wakeLock) {
+          await state.wakeLock.release();
+          state.wakeLock = null;
+        }
+        badge.textContent = 'OFF';
+        showToast('Screen Wake Lock OFF');
+        return '📱 Screen Wake Lock OFF kar diya hai.';
+      }
+
+      if ('wakeLock' in navigator) {
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          badge.textContent = 'ON';
+          showToast('📱 Screen ab auto-off nahi hogi');
+          return '📱 Screen Awake ON kar diya hai.';
+        } catch (e) {
+          return 'Wake lock request failed.';
+        }
+      }
+      return 'Wake Lock is browser mein supported nahi hai.';
+    }
+
+    /* ---------------- 4. YOUTUBE AUTO-PLAY, GOOGLE & MAPS SEARCH ---------------- */
+    function playOnYouTube(query) {
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const encoded = encodeURIComponent(query);
+      const fallbackUrl = `https://www.youtube.com/results?search_query=${encoded}`;
+
+      if (isAndroid) {
+        // Android MEDIA_PLAY_FROM_SEARCH directly tells YouTube app to play the top matching video!
+        const intentUrl = `intent:#Intent;action=android.media.action.MEDIA_PLAY_FROM_SEARCH;category=android.intent.category.DEFAULT;package=com.google.android.youtube;S.query=${encoded};S.Browser.fallback_url=${encodeURIComponent(fallbackUrl)};end`;
+        window.location.href = intentUrl;
+      } else {
+        window.open(fallbackUrl, '_blank');
+      }
+      showToast(`▶️ Playing on YouTube: "${query}"`);
+      return `▶️ YouTube par **"${query}"** play kar diya hai.`;
+    }
+
+    function openYouTubeSearch(query) {
+      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+      window.open(url, '_blank');
+      showToast(`🔎 YouTube Search: "${query}"`);
+      return `🔎 YouTube par **"${query}"** search list khol di hai.`;
+    }
+
+    function openGoogleSearch(query) {
+      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      window.open(url, '_blank');
+      showToast(`🔍 Google: "${query}"`);
+      return `🔍 Google par **"${query}"** search khol diya hai.`;
+    }
+
+    function openMapsSearch(query) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+      window.open(url, '_blank');
+      showToast(`🗺️ Maps: "${query}"`);
+      return `🗺️ Google Maps par **"${query}"** khol diya hai.`;
+    }
+
+    function promptExternalSearch(platform) {
+      let label = 'Google par kya search karna hai?';
+      if (platform === 'ytplay') label = 'YouTube par kaun sa song/video play karna hai?';
+      else if (platform === 'youtube') label = 'YouTube par kya search karna hai?';
+
+      const q = window.prompt(label);
+      if (q && q.trim()) {
+        if (platform === 'ytplay') playOnYouTube(q.trim());
+        else if (platform === 'youtube') openYouTubeSearch(q.trim());
+        else openGoogleSearch(q.trim());
+      }
+    }
+
+    function runHubSearch(platform) {
+      const q = document.getElementById('hubSearchInput').value.trim();
+      if (!q) {
+        showToast('Pehle search topic likhein');
+        return;
+      }
+      if (platform === 'ytplay') playOnYouTube(q);
+      else if (platform === 'youtube') openYouTubeSearch(q);
+      else if (platform === 'maps') openMapsSearch(q);
+      else openGoogleSearch(q);
+    }
+
+    /* ---------------- 5. SMART BIDIRECTIONAL COMMAND PARSER ---------------- */
+    async function tryLocalAssistantCommand(rawText) {
+      const lower = rawText.toLowerCase().trim();
+
+      if (/^(hi|hello|hey|hii|helo|namaste|assalam\s*alaikum|salam)[!.?]*$/i.test(lower)) {
+        return 'Hello! Batao kya karna hai—YouTube par gaana chalana hai, Google search, Flashlight ya koi sawaal?';
+      }
+
+      const hasTorchWord = /\b(flashlight|flash light|torch|light|flash)\b/i.test(lower);
+      const hasOnWord = /\b(on|enable|start|open|jalao|chalu|karo\s*on)\b/i.test(lower);
+      const hasOffWord = /\b(off|disable|stop|close|band|bujhao|karo\s*off)\b/i.test(lower);
+
+      if (hasTorchWord && hasOnWord && !hasOffWord) {
+        return await toggleFlashlight(true);
+      }
+      if (hasTorchWord && hasOffWord) {
+        return await toggleFlashlight(false);
+      }
+
+      // YouTube Play vs Search Detection
+      if (/\b(youtube|yt)\b/i.test(lower) && !/\b(code|app|website|html)\b/i.test(lower)) {
+        const wantsPlay = /\b(play|chalao|bajao|sunao|lagao|start)\b/i.test(lower);
+        let q = rawText
+          .replace(/\b(on\s+youtube|on\s+yt|youtube\s+pe|youtube\s+par|youtube\s+me|youtube\s+mein|yt\s+pe|yt\s+par|yt\s+me|yt\s+mein|youtube|yt)\b/gi, '')
+          .replace(/\b(search\s*karo|search\s*for|search|play\s*karo|play|chalao|bajao|sunao|lagao|dikhao|open|find)\b/gi, '')
+          .trim();
+
+        if (q.length > 0) {
+          return wantsPlay ? playOnYouTube(q) : openYouTubeSearch(q);
+        } else {
+          return openMobileApp('youtube');
+        }
+      }
+
+      // Direct song/video play commands even without saying "YouTube" (e.g., "Kesariya song bajao")
+      const directMediaMatch = rawText.match(/^(?:play|chalao|bajao|sunao)\s+(.+?)\s+(?:song|songs|gaana|gana|music|video)$/i)
+        || rawText.match(/^(.+?)\s+(?:song|songs|gaana|gana|music|video)\s+(?:play\s*karo|play|chalao|bajao|sunao)$/i);
+      if (directMediaMatch && directMediaMatch[1]) {
+        return playOnYouTube(directMediaMatch[1].trim());
+      }
+
+      if (/\bgoogle\b/i.test(lower) && !/\b(api|studio|sites|ai)\b/i.test(lower)) {
+        let q = rawText
+          .replace(/\b(on\s+google|google\s+pe|google\s+par|google\s+mein|google)\b/gi, '')
+          .replace(/\b(search\s*karo|search\s*for|search|dikhao|find\s*karo|find|open)\b/gi, '')
+          .trim();
+        if (q.length > 0) {
+          return openGoogleSearch(q);
+        }
+      }
+
+      if (/\b(maps|map|direction|directions|rasta|route)\b/i.test(lower)) {
+        let q = rawText
+          .replace(/\b(on\s+maps|google\s+maps|maps\s+pe|maps\s+par|maps|map|ka\s+rasta|dikhao|search|open)\b/gi, '')
+          .trim();
+        if (q.length > 1) {
+          return openMapsSearch(q);
+        }
+      }
+
+      if (/\b(whatsapp|whats\s*app)\b/i.test(lower)) return openMobileApp('whatsapp');
+      if (/\b(instagram|insta)\b/i.test(lower)) return openMobileApp('instagram');
+      if (/\b(bluetooth)\b/i.test(lower)) return openMobileApp('bluetooth');
+      if (/\b(wifi|wi-fi|internet|hotspot)\b/i.test(lower)) return openMobileApp('wifi');
+      if (/\b(mobile\s*data|sim\s*settings)\b/i.test(lower)) return openMobileApp('data');
+      if (/\b(alarm|timer|clock)\b/i.test(lower)) return openMobileApp('alarm');
+      if (/\b(camera\s*kholo|open\s*camera)\b/i.test(lower)) return openMobileApp('camera');
+      if (/\b(phone\s*settings|settings\s*kholo|open\s*settings)\b/i.test(lower)) return openMobileApp('settings');
+      if (/\b(permissions|permission)\b/i.test(lower)) {
+        openControlHub();
+        return '🛡️ **Mobile Controls & Permissions Hub** khol diya hai.';
+      }
+
+      const callMatch = rawText.match(/\b(?:call|dial)\s+([0-9+\-\s]{5,15})/i);
+      if (callMatch) {
+        return dialPhoneNumber(callMatch[1]);
+      }
+
+      if (/\bbattery\b/i.test(lower)) return await checkBatteryStatus(true);
+      if (/\b(my\s*location|meri\s*location|current\s*location|where\s*am\s*i)\b/i.test(lower)) {
+        return await getCurrentGPSLocation();
+      }
+      if (/\b(vibrate|vibration)\b/i.test(lower)) return vibratePhone();
+      if (/\bdark\s*mode\b/i.test(lower)) return toggleTheme('dark');
+      if (/\blight\s*mode\b/i.test(lower)) return toggleTheme('light');
+      if (/\b(screen\s*awake|wake\s*lock)\b/i.test(lower)) {
+        return await toggleWakeLock(!hasOffWord);
+      }
+
+      return null;
+    }
+
+    /* ---------------- 6. AI ACTION TAG EXECUTOR ---------------- */
+    async function executeAIEmbeddedCommands(rawReply) {
+      let cleanText = rawReply;
+      let actionFeedback = '';
+
+      const cmdRegex = /\[\[CMD:([A-Z_]+)(?::([^\]]+))?\]\]/g;
+      let match;
+      while ((match = cmdRegex.exec(rawReply)) !== null) {
+        const cmd = match[1];
+        const arg = (match[2] || '').trim();
+
+        if (cmd === 'TORCH_ON') actionFeedback = await toggleFlashlight(true);
+        else if (cmd === 'TORCH_OFF') actionFeedback = await toggleFlashlight(false);
+        else if (cmd === 'YT_PLAY' && arg) actionFeedback = playOnYouTube(arg);
+        else if (cmd === 'YT' && arg) actionFeedback = openYouTubeSearch(arg);
+        else if (cmd === 'GOOGLE' && arg) actionFeedback = openGoogleSearch(arg);
+        else if (cmd === 'MAPS' && arg) actionFeedback = openMapsSearch(arg);
+        else if (cmd === 'APP' && arg) actionFeedback = openMobileApp(arg);
+        else if (cmd === 'BATTERY') actionFeedback = await checkBatteryStatus(true);
+        else if (cmd === 'LOCATION') actionFeedback = await getCurrentGPSLocation();
+        else if (cmd === 'VIBRATE') actionFeedback = vibratePhone();
+        else if (cmd === 'THEME' && arg) actionFeedback = toggleTheme(arg);
+        else if (cmd === 'WAKELOCK') actionFeedback = await toggleWakeLock(arg === 'on');
+      }
+
+      cleanText = cleanText.replace(cmdRegex, '').trim();
+      return { cleanText, actionFeedback };
+    }
+
+    /* ---------------- 7. NATURAL INDIAN VOICE ENGINE ---------------- */
+    function pickBestIndianEnglishVoice(voices) {
+      const enInVoices = voices.filter(v => v.lang.toLowerCase().replace('_', '-') === 'en-in');
+      if (enInVoices.length) {
+        return enInVoices.find(v => /network|natural|india/i.test(v.name)) || enInVoices[0];
+      }
+      return voices.find(v => v.lang.toLowerCase().startsWith('en')) || voices[0];
+    }
+
+    function loadVoices() {
+      if (!window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices();
+      const select = document.getElementById('ttsVoiceSelect');
+      if (!voices.length) return;
+
+      const sorted = [...voices].sort((a, b) => {
+        const aIn = a.lang.toLowerCase().includes('in') ? 0 : 1;
+        const bIn = b.lang.toLowerCase().includes('in') ? 0 : 1;
+        return aIn - bIn;
+      });
+
+      select.innerHTML = sorted.map(v =>
+        `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`
+      ).join('');
+
+      const savedVoiceObj = voices.find(v => v.voiceURI === state.ttsVoiceURI);
+      if (savedVoiceObj) {
+        select.value = savedVoiceObj.voiceURI;
+      } else {
+        const naturalIndian = pickBestIndianEnglishVoice(voices);
+        if (naturalIndian) {
+          state.ttsVoiceURI = naturalIndian.voiceURI;
+          select.value = naturalIndian.voiceURI;
+        }
+      }
+    }
+
+    function testSelectedVoice() {
+      const sel = document.getElementById('ttsVoiceSelect');
+      if (sel && sel.value) {
+        state.ttsVoiceURI = sel.value;
+      }
+      speakText('Hello! Main bilkul natural Indian tone mein baat kar raha hoon. Bataiye kya kaam hai?');
+    }
+
+    function toggleVoiceReply() {
+      state.voiceReply = !state.voiceReply;
+      localStorage.setItem(STORAGE_KEYS.VOICE_REPLY, state.voiceReply);
+      updateVoiceReplyUI();
+      if (!state.voiceReply && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      showToast(state.voiceReply ? '🔊 Voice Reply ON' : '🔇 Voice Reply OFF');
+    }
+
+    function updateVoiceReplyUI() {
+      const btn = document.getElementById('voiceReplyToggle');
+      const lbl = document.getElementById('voiceReplyLabel');
+      btn.classList.toggle('active-pill', state.voiceReply);
+      lbl.textContent = state.voiceReply ? 'Voice On' : 'Voice Off';
+    }
+
+    function speakText(text, onFinished = null) {
+      if (!window.speechSynthesis) {
+        if (onFinished) onFinished();
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const clean = text
+        .replace(/\[\[CMD:[^\]]+\]\]/g, '')
+        .replace(/```[\s\S]*?```/g, 'Code ready hai.')
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .replace(/[#*`>_🔦▶️🔎🔍🗺️📱🔋📍📳⚠️🛡️💬📶🔵]/g, '')
+        .replace(/—/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!clean) {
+        if (onFinished) onFinished();
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(clean);
+      const voices = window.speechSynthesis.getVoices();
+
+      const hasDevanagari = /[\u0900-\u097F]/.test(clean);
+      let chosen = voices.find(v => v.voiceURI === state.ttsVoiceURI);
+
+      if (hasDevanagari) {
+        const hiVoice = voices.find(v => v.lang.toLowerCase().replace('_', '-') === 'hi-in');
+        if (hiVoice) chosen = hiVoice;
+      } else if (!chosen || chosen.lang.toLowerCase().replace('_', '-') === 'hi-in') {
+        chosen = pickBestIndianEnglishVoice(voices);
+      }
+
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang;
+      } else {
+        utter.lang = 'en-IN';
+      }
+
+      utter.rate = 1.02;
+      utter.pitch = 1.0;
+
+      utter.onend = () => { if (onFinished) onFinished(); };
+      utter.onerror = () => { if (onFinished) onFinished(); };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startVoiceCommand(inputId, btnId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Is browser mein Voice Mic supported nahi hai');
+        return;
+      }
+
+      const btn = document.getElementById(btnId);
+      const recognition = new SpeechRec();
+      recognition.lang = state.voiceLang;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      btn.classList.add('listening');
+      showToast('🎙️ Sun raha hoon... Boliye');
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById(inputId);
+        input.value = transcript;
+        autoGrow(input);
+        btn.classList.remove('listening');
+        sendMessage(inputId);
+      };
+
+      recognition.onerror = (e) => {
+        btn.classList.remove('listening');
+        showToast('Mic error: ' + e.error);
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+      };
+
+      recognition.start();
+    }
+
+    function openLiveVoiceMode() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Voice Mode is browser mein supported nahi hai');
+        return;
+      }
+      state.liveVoiceActive = true;
+      state.voiceReply = true;
+      updateVoiceReplyUI();
+      document.getElementById('voiceOverlay').classList.add('open');
+      triggerLiveListen();
+    }
+
+    function closeLiveVoiceMode() {
+      state.liveVoiceActive = false;
+      if (state.liveRecognition) {
+        try { state.liveRecognition.stop(); } catch (_) {}
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById('voiceOverlay').classList.remove('open');
+    }
+
+    function stopSpeakingAndListen() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      triggerLiveListen();
+    }
+
+    function triggerLiveListen() {
+      if (!state.liveVoiceActive) return;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      const orb = document.getElementById('liveVoiceOrb');
+      const statusEl = document.getElementById('liveVoiceStatus');
+      const transEl = document.getElementById('liveVoiceTranscript');
+
+      if (state.liveRecognition) {
+        try { state.liveRecognition.abort(); } catch (_) {}
+      }
+
+      const rec = new SpeechRec();
+      state.liveRecognition = rec;
+      rec.lang = state.voiceLang;
+      rec.interimResults = true;
+
+      orb.className = 'voice-orb active-listen';
+      statusEl.textContent = 'Listening... Boliye';
+
+      let finalSpeech = '';
+
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalSpeech += event.results[i][0].transcript;
+          else interim += event.results[i][0].transcript;
+        }
+        transEl.textContent = finalSpeech || interim || '...';
+      };
+
+      rec.onerror = (e) => {
+        orb.className = 'voice-orb';
+        statusEl.textContent = e.error === 'no-speech' ? 'Kuch sunai nahi diya. Tap orb to speak' : `Mic error: ${e.error}`;
+      };
+
+      rec.onend = () => {
+        orb.className = 'voice-orb';
+        if (finalSpeech.trim() && state.liveVoiceActive) {
+          statusEl.textContent = 'Processing...';
+          const targetInput = document.getElementById('bottomComposer').style.display === 'none' ? 'welcomeInput' : 'chatInput';
+          document.getElementById(targetInput).value = finalSpeech.trim();
+          sendMessage(targetInput, true);
+        }
+      };
+
+      rec.start();
+    }
+
+    /* ---------------- MODALS ---------------- */
+    function openControlHub() {
+      refreshPermissionStates();
+      updateNetworkStatus();
+      updateTorchUI();
+      document.getElementById('controlModal').classList.add('open');
+      closeMobileSidebar();
+    }
+
+    function closeControlHub() {
+      document.getElementById('controlModal').classList.remove('open');
+    }
+
+    function openSettings() {
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('backupApiKeyInput').value = state.backupKey;
+      document.getElementById('customModelInput').value = state.model;
+      document.getElementById('systemPromptInput').value = state.systemPrompt;
+      document.getElementById('voiceLangSelect').value = state.voiceLang;
+      loadVoices();
+      document.getElementById('settingsModal').classList.add('open');
+      closeMobileSidebar();
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function saveSettings() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.backupKey = document.getElementById('backupApiKeyInput').value.trim();
+      const customModel = cleanModelId(document.getElementById('customModelInput').value);
+      state.systemPrompt = document.getElementById('systemPromptInput').value.trim() || DEFAULT_SYSTEM_PROMPT;
+      state.voiceLang = document.getElementById('voiceLangSelect').value;
+      state.ttsVoiceURI = document.getElementById('ttsVoiceSelect').value;
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+      localStorage.setItem(STORAGE_KEYS.BACKUP_KEY, state.backupKey);
+      localStorage.setItem(STORAGE_KEYS.SYSTEM, state.systemPrompt);
+      localStorage.setItem(STORAGE_KEYS.VOICE_LANG, state.voiceLang);
+      localStorage.setItem(STORAGE_KEYS.TTS_VOICE, state.ttsVoiceURI);
+
+      syncModel(customModel);
+      updateKeyIndicator();
+      closeSettings();
+      showToast('Settings saved');
+    }
+
+    async function fetchAvailableModels() {
+      const key = document.getElementById('apiKeyInput').value.trim() || document.getElementById('backupApiKeyInput').value.trim();
+      const hint = document.getElementById('fetchedModelsHint');
+      if (!key) {
+        hint.textContent = 'Pehle API key paste karein.';
+        return;
+      }
+      hint.textContent = 'Models load ho rahe hain...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Failed');
+        const valid = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(name => name.includes('gemini') && !name.includes('tts'));
+        hint.innerHTML = valid.slice(0, 6).map(m =>
+          `<button type="button" style="border:1px solid var(--border-subtle);background:var(--bg-canvas);color:var(--text-primary);padding:3px 7px;border-radius:6px;margin:2px;cursor:pointer;font-size:11.5px;" onclick="document.getElementById('customModelInput').value='${m}'">${m}</button>`
+        ).join('');
+      } catch (err) {
+        hint.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    /* ---------------- CHAT & AUTO-FALLBACK STREAMING GEMINI API ---------------- */
+    function startNewChat() {
+      if (state.isGenerating && state.abortController) {
+        state.abortController.abort();
+      }
+      state.activeChatId = null;
+      document.getElementById('welcomeView').style.display = 'flex';
+      document.getElementById('messagesScroll').classList.remove('active');
+      document.getElementById('bottomComposer').style.display = 'none';
+      document.getElementById('topbarTitle').textContent = 'Claude Assistant';
+      document.getElementById('messagesContainer').innerHTML = '';
+      closeArtifact();
+      renderHistory();
+      closeMobileSidebar();
+    }
+
+    function loadChat(chatId) {
+      const chat = state.chats.find(c => c.id === chatId);
+      if (!chat) return;
+      state.activeChatId = chatId;
+
+      document.getElementById('welcomeView').style.display = 'none';
+      document.getElementById('messagesScroll').classList.add('active');
+      document.getElementById('bottomComposer').style.display = 'block';
+      document.getElementById('topbarTitle').textContent = chat.title;
+
+      const container = document.getElementById('messagesContainer');
+      container.innerHTML = '';
+      chat.messages.forEach(m => appendMessageDOM(m.role, m.text, false));
+      scrollToBottom();
+      renderHistory();
+      closeMobileSidebar();
+    }
+
+    function deleteChat(e, chatId) {
+      e.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== chatId);
+      saveChats();
+      if (state.activeChatId === chatId) startNewChat();
+      else renderHistory();
+    }
+
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(state.chats));
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('chatHistory');
+      if (!state.chats.length) {
+        list.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--text-muted);">No recent chats</div>`;
+        return;
+      }
+      list.innerHTML = state.chats.map(chat => `
+        <div class="history-item ${chat.id === state.activeChatId ? 'active' : ''}" onclick="loadChat('${chat.id}')">
+          <span class="history-title">${escapeHtml(chat.title)}</span>
+          <button class="delete-chat-btn" onclick="deleteChat(event, '${chat.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function autoGrow(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function handleKey(e, inputId) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(inputId);
+      }
+    }
+
+    function usePrompt(text) {
+      const input = document.getElementById('welcomeInput');
+      input.value = text;
+      sendMessage('welcomeInput');
+    }
+
+    async function callGeminiStream(apiKey, modelId, contents, useZeroThink, signal) {
+      const cleanId = cleanModelId(modelId);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents,
+        systemInstruction: { parts: [{ text: state.systemPrompt }] }
+      };
+      if (useZeroThink && cleanId.includes('flash') && !cleanId.includes('lite')) {
+        body.generationConfig = {
+          thinkingConfig: { thinkingBudget: 0 }
+        };
+      }
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal
+      });
+    }
+
+    function handlePostReplyVoice(replyText, fromLiveVoice) {
+      if (fromLiveVoice && state.liveVoiceActive) {
+        const orb = document.getElementById('liveVoiceOrb');
+        const statusEl = document.getElementById('liveVoiceStatus');
+        const transEl = document.getElementById('liveVoiceTranscript');
+        orb.className = 'voice-orb active-speak';
+        statusEl.textContent = 'Speaking...';
+        transEl.textContent = replyText.replace(/[#*`>_]/g, '').slice(0, 180);
+        speakText(replyText, () => {
+          if (state.liveVoiceActive) triggerLiveListen();
+        });
+      } else if (state.voiceReply) {
+        speakText(replyText);
+      }
+    }
+
+    async function sendMessage(inputId, fromLiveVoice = false) {
+      if (state.isGenerating) return;
+      const input = document.getElementById(inputId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+
+      if (!state.activeChatId) {
+        const newId = 'chat_' + Date.now();
+        const title = text.length > 34 ? text.slice(0, 34) + '…' : text;
+        state.chats.unshift({ id: newId, title, messages: [] });
+        state.activeChatId = newId;
+
+        document.getElementById('welcomeView').style.display = 'none';
+        document.getElementById('messagesScroll').classList.add('active');
+        document.getElementById('bottomComposer').style.display = 'block';
+        document.getElementById('topbarTitle').textContent = title;
+      }
+
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      chat.messages.push({ role: 'user', text });
+      saveChats();
+      renderHistory();
+      appendMessageDOM('user', text, true);
+
+      // Step 1: Instant 0ms Local Command & Greeting Check
+      const localResponse = await tryLocalAssistantCommand(text);
+      if (localResponse) {
+        chat.messages.push({ role: 'assistant', text: localResponse });
+        saveChats();
+        appendMessageDOM('assistant', localResponse, true, '⚡ 0.01s');
+        handlePostReplyVoice(localResponse, fromLiveVoice);
+        return;
+      }
+
+      const keys = [state.apiKey, state.backupKey].filter(k => k && k.trim());
+      if (!keys.length) {
+        const errNotice = '⚠️ AI chat ke liye pehle **API, Voice & Model** settings mein apni Google AI Studio API key save karein.';
+        chat.messages.push({ role: 'assistant', text: errNotice });
+        saveChats();
+        appendMessageDOM('assistant', errNotice, true);
+        if (!fromLiveVoice) openSettings();
+        return;
+      }
+
+      const startTime = performance.now();
+      let firstTokenTime = null;
+      const streamBubble = createStreamingAssistantBubble();
+      state.abortController = new AbortController();
+      setGeneratingState(true);
+
+      try {
+        const recentMessages = chat.messages.slice(-8);
+        const contents = recentMessages.map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+        const candidateModels = Array.from(new Set([
+          state.model,
+          'gemini-flash-lite-latest',
+          'gemini-flash-latest'
+        ]));
+
+        let response = null;
+        let lastErrMsg = '';
+
+        outerLoop:
+        for (const key of keys) {
+          for (const mdl of candidateModels) {
+            try {
+              let res = await callGeminiStream(key, mdl, contents, true, state.abortController.signal);
+              if (res.status === 400) {
+                res = await callGeminiStream(key, mdl, contents, false, state.abortController.signal);
+              }
+              if (res.ok) {
+                response = res;
+                if (mdl !== state.model) syncModel(mdl);
+                break outerLoop;
+              } else {
+                const errObj = await res.json().catch(() => ({}));
+                lastErrMsg = errObj.error?.message || `HTTP ${res.status}`;
+              }
+            } catch (e) {
+              if (e.name === 'AbortError') throw e;
+              lastErrMsg = e.message;
+            }
+          }
+        }
+
+        if (!response || !response.ok) {
+          throw new Error(lastErrMsg || 'All free tier quotas reached for today.');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullReply = '';
+        let renderScheduled = false;
+
+        const scheduleRender = () => {
+          if (renderScheduled) return;
+          renderScheduled = true;
+          requestAnimationFrame(() => {
+            const visiblePreview = fullReply.replace(/\[\[CMD:[^\]]*\]?\]?/g, '');
+            streamBubble.bodyEl.innerHTML = renderMarkdown(visiblePreview);
+            scrollToBottom();
+            renderScheduled = false;
+          });
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const chunkText = parsed.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+              if (chunkText) {
+                if (!firstTokenTime) {
+                  firstTokenTime = ((performance.now() - startTime) / 1000).toFixed(2);
+                }
+                fullReply += chunkText;
+                scheduleRender();
+              }
+            } catch (_) {}
+          }
+        }
+
+        const { cleanText, actionFeedback } = await executeAIEmbeddedCommands(fullReply);
+        let finalDisplay = cleanText;
+        if (actionFeedback) {
+          finalDisplay = finalDisplay ? `${actionFeedback}\n\n${finalDisplay}` : actionFeedback;
+        }
+        if (!finalDisplay) finalDisplay = 'Done.';
+
+        const totalSec = ((performance.now() - startTime) / 1000).toFixed(2);
+        const speedTag = firstTokenTime ? `⚡ ${firstTokenTime}s · ${totalSec}s` : '';
+
+        streamBubble.finalize(finalDisplay, speedTag);
+        chat.messages.push({ role: 'assistant', text: finalDisplay });
+        saveChats();
+
+        handlePostReplyVoice(finalDisplay, fromLiveVoice);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          const partial = streamBubble.bodyEl.textContent.trim() || '(Stopped)';
+          streamBubble.finalize(partial, 'Stopped');
+        } else {
+          streamBubble.finalize(`**Error:** ${err.message}`, '');
+        }
+      } finally {
+        state.abortController = null;
+        setGeneratingState(false);
+      }
+    }
+
+    function createStreamingAssistantBubble() {
+      const container = document.getElementById('messagesContainer');
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+      row.innerHTML = `
+        <div class="msg-assistant">
+          <div class="assistant-avatar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L13.8 8.8L20.2 5.8L15.6 11.2L22 13.5L15.2 14.8L18.4 21L12.5 16.4L9.5 22.5L9.2 15.6L2.5 17.5L8 12.5L2.2 8.2L9.1 9.6L12 2Z"/>
+            </svg>
+          </div>
+          <div class="assistant-content">
+            <div class="stream-body"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+            <div class="msg-toolbar" style="display:none;"></div>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+      scrollToBottom();
+
+      const bodyEl = row.querySelector('.stream-body');
+      const toolbarEl = row.querySelector('.msg-toolbar');
+
+      return {
+        bodyEl,
+        finalize(finalText, speedTag) {
+          bodyEl.innerHTML = renderMarkdown(finalText);
+          const encoded = encodeURIComponent(finalText);
+          toolbarEl.style.display = 'flex';
+          toolbarEl.innerHTML = `
+            <button class="msg-tool-btn" onclick="speakText(decodeURIComponent('${encoded}'))">🔊 Listen</button>
+            <button class="msg-tool-btn" onclick="copyPlainText(this, '${encoded}')">Copy</button>
+            ${speedTag ? `<span class="speed-badge">${escapeHtml(speedTag)}</span>` : ''}
+          `;
+          scrollToBottom();
+        }
+      };
+    }
+
+    function appendMessageDOM(role, text, shouldScroll, speedTag = '') {
+      const container = document.getElementById('messagesContainer');
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+
+      if (role === 'user') {
+        row.innerHTML = `<div class="msg-user">${escapeHtml(text)}</div>`;
+      } else {
+        const encoded = encodeURIComponent(text);
+        row.innerHTML = `
+          <div class="msg-assistant">
+            <div class="assistant-avatar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L13.8 8.8L20.2 5.8L15.6 11.2L22 13.5L15.2 14.8L18.4 21L12.5 16.4L9.5 22.5L9.2 15.6L2.5 17.5L8 12.5L2.2 8.2L9.1 9.6L12 2Z"/>
+              </svg>
+            </div>
+            <div class="assistant-content">
+              ${renderMarkdown(text)}
+              <div class="msg-toolbar">
+                <button class="msg-tool-btn" onclick="speakText(decodeURIComponent('${encoded}'))">🔊 Listen</button>
+                <button class="msg-tool-btn" onclick="copyPlainText(this, '${encoded}')">Copy</button>
+                ${speedTag ? `<span class="speed-badge">${escapeHtml(speedTag)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.appendChild(row);
+      if (shouldScroll) scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      const scroller = document.getElementById('messagesScroll');
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(md) {
+      const codeBlocks = [];
+      let processed = md.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const cleanLang = (lang || 'code').toLowerCase();
+        const encoded = encodeURIComponent(code);
+        const isWeb = cleanLang === 'html' || code.trim().startsWith('<!DOCTYPE') || code.trim().startsWith('<html');
+
+        codeBlocks.push(`
+          <div class="code-block-wrap">
+            <div class="code-block-header">
+              <span>${escapeHtml(cleanLang)}</span>
+              <div class="code-actions">
+                ${isWeb ? `<button class="code-action-btn artifact-btn" onclick="openArtifact('${encoded}')">▶ Preview Artifact</button>` : ''}
+                <button class="code-action-btn" onclick="copyCodeBlock(this, '${encoded}')">Copy</button>
+              </div>
+            </div>
+            <pre><code>${escapeHtml(code)}</code></pre>
+          </div>
+        `);
+        return `__CODE_BLOCK_${idx}__`;
+      });
+
+      processed = escapeHtml(processed);
+      processed = processed.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      processed = processed.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+      processed = processed.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+      processed = processed.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+      processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      processed = processed.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      processed = processed.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      processed = processed.replace(/^\s*[-*] (.*)$/gm, '<li>$1</li>');
+      processed = processed.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+      processed = processed.replace(/<\/ul>\s*<ul>/g, '');
+
+      processed = processed
+        .split(/\n{2,}/)
+        .map(chunk => {
+          const trimmed = chunk.trim();
+          if (!trimmed) return '';
+          if (trimmed.startsWith('<h') || trimmed.startsWith('<ul') || trimmed.startsWith('<blockquote') || trimmed.startsWith('__CODE_BLOCK_')) {
+            return trimmed;
+          }
+          return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+        })
+        .join('');
+
+      codeBlocks.forEach((html, idx) => {
+        processed = processed.replace(`__CODE_BLOCK_${idx}__`, html);
+      });
+
+      return processed;
+    }
+
+    function copyCodeBlock(btn, encoded) {
+      navigator.clipboard.writeText(decodeURIComponent(encoded));
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    }
+
+    function copyPlainText(btn, encoded) {
+      navigator.clipboard.writeText(decodeURIComponent(encoded));
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    }
+
+    /* ---------------- ARTIFACT PREVIEW ---------------- */
+    function openArtifact(encoded) {
+      const code = decodeURIComponent(encoded);
+      state.currentArtifactCode = code;
+      document.getElementById('artifactPanel').classList.add('open');
+      document.getElementById('artifactFrame').srcdoc = code;
+      document.getElementById('artifactCodeView').textContent = code;
+      switchArtifactTab('preview');
+    }
+
+    function closeArtifact() {
+      document.getElementById('artifactPanel').classList.remove('open');
+    }
+
+    function switchArtifactTab(tab) {
+      const frame = document.getElementById('artifactFrame');
+      const codeView = document.getElementById('artifactCodeView');
+      document.getElementById('tabPreview').classList.toggle('active', tab === 'preview');
+      document.getElementById('tabCode').classList.toggle('active', tab === 'code');
+      frame.style.display = tab === 'preview' ? 'block' : 'none';
+      codeView.style.display = tab === 'code' ? 'block' : 'none';
+    }
+
+    function downloadArtifact() {
+      if (!state.currentArtifactCode) return;
+      const blob = new Blob([state.currentArtifactCode], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'claude-artifact.html';
+      a.click();
+    }
+
+    init();
+  </script>
+</body>
+</html>
